@@ -5,10 +5,13 @@ from __future__ import division
 import os
 
 from setuptools import setup, find_packages
-
+python_requires='>=3.7,<3.12' # conda/conda_release.sh explicitly releases python 3.7-3.10 versions
+#  File "/home/sean/projects/recbole_venv_311/lib/python3.11/site-packages/ray/tune/logger/tensorboardx.py", line 41, in TBXLogger
+#    VALID_NP_HPARAMS = (np.bool8, np.float32, np.float64, np.int32, np.int64)
+# ray 2.6.3 needs to restrict numpy < 2?
 install_requires = [
     "torch>=1.10.0",
-    "numpy>=1.17.2",
+    "numpy>=1.17.2, <2",
     "scipy>=1.6.0",
     "pandas>=1.3.0",
     "tqdm>=4.48.2",
@@ -60,6 +63,7 @@ setup(
     author_email="recbole@outlook.com",
     packages=[package for package in find_packages() if package.startswith("recbole")],
     include_package_data=True,
+    python_requires=python_requires,
     install_requires=install_requires,
     setup_requires=setup_requires,
     extras_require=extras_require,
