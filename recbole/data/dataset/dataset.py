@@ -2199,12 +2199,12 @@ class Dataset(torch.utils.data.Dataset):
             value = data[k].values
             ftype = self.field2type[k]
             if ftype == FeatureType.TOKEN:
-                new_data[k] = torch.LongTensor(value)
+                new_data[k] = torch.tensor(value, dtype=torch.long)
             elif ftype == FeatureType.FLOAT:
                 if k in self.config["numerical_features"]:
-                    new_data[k] = torch.FloatTensor(value.tolist())
+                    new_data[k] = torch.tensor(value.tolist(),dtype=torch.float64)
                 else:
-                    new_data[k] = torch.FloatTensor(value)
+                    new_data[k] = torch.tensor(value,dtype=torch.float64)
             elif ftype == FeatureType.TOKEN_SEQ:
                 seq_data = [torch.LongTensor(d[: self.field2seqlen[k]]) for d in value]
                 new_data[k] = rnn_utils.pad_sequence(seq_data, batch_first=True)
