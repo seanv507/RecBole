@@ -2199,29 +2199,29 @@ class Dataset(torch.utils.data.Dataset):
             value = data[k].values
             ftype = self.field2type[k]
             if ftype == FeatureType.TOKEN:
-                new_data[k] = torch.LongTensor(value)
+                new_data[k] = torch.tensor(value, dtype=torch.long)
             elif ftype == FeatureType.FLOAT:
                 if k in self.config["numerical_features"]:
-                    new_data[k] = torch.FloatTensor(value.tolist())
+                    new_data[k] = torch.tensor(value.tolist(),dtype=torch.float64)
                 else:
-                    new_data[k] = torch.FloatTensor(value)
+                    new_data[k] = torch.tensor(value, dtype=torch.float64)
             elif ftype == FeatureType.TOKEN_SEQ:
-                seq_data = [torch.LongTensor(d[: self.field2seqlen[k]]) for d in value]
+                seq_data = [torch.tensor(d[: self.field2seqlen[k]], dtype=torch.long) for d in value]
                 new_data[k] = rnn_utils.pad_sequence(seq_data, batch_first=True)
             elif ftype == FeatureType.FLOAT_SEQ:
                 if k in self.config["numerical_features"]:
                     base = [
-                        torch.FloatTensor(d[0][: self.field2seqlen[k]]) for d in value
+                        torch.tensor(d[0][: self.field2seqlen[k]], dtype=torch.float64) for d in value
                     ]
                     base = rnn_utils.pad_sequence(base, batch_first=True)
                     index = [
-                        torch.FloatTensor(d[1][: self.field2seqlen[k]]) for d in value
+                        torch.tensor(d[1][: self.field2seqlen[k]],dtype=torch.float64) for d in value
                     ]
                     index = rnn_utils.pad_sequence(index, batch_first=True)
                     new_data[k] = torch.stack([base, index], dim=-1)
                 else:
                     seq_data = [
-                        torch.FloatTensor(d[: self.field2seqlen[k]]) for d in value
+                        torch.tensor(d[: self.field2seqlen[k]], dtype=torch.float64) for d in value
                     ]
                     new_data[k] = rnn_utils.pad_sequence(seq_data, batch_first=True)
         return Interaction(new_data)
