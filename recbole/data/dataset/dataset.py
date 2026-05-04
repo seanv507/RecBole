@@ -1496,6 +1496,50 @@ class Dataset(torch.utils.data.Dataset):
         """
         return 1 - self.inter_num / self.user_num / self.item_num
 
+    @property
+    def gini_actions_of_users(self):
+        """Get the Gini coefficient of users' interaction records.
+
+        Returns:
+            numpy.float64: Gini coefficient of users' interaction records.
+        """
+        return self.gini_actions(self.uid_field)
+    
+    @property
+    def gini_actions_of_items(self):
+        """Get the Gini coefficient of item's interaction records.
+
+        Returns:
+            numpy.float64: Gini coefficient of users' interaction records.
+        """
+        return self.gini_actions(self.iid_field)
+    
+    def gini_actions(self, id_field):
+        """Get the Gini coefficient of user/item's interaction records.
+
+        Returns:
+            numpy.float64: Gini coefficient of users/items' interaction records.
+        """
+        if isinstance(self.inter_feat, pd.DataFrame):
+            user_interactions = (
+                self.inter_feat
+                .groupby(id_field)
+                .size()
+            )
+        else:
+              
+            user_interactions = pd.Series(list(Counter(self.inter_feat[id_field].numpy()).values()))
+        gini_calc = (
+            user_interactions
+            .sort_values()
+            .rename('n_inters')
+            .to_frame()
+            .assign(i_y = lambda df: df["n_inters"]*np.arange(1,1+len(df)))
+        )
+        n = len(gini_calc)
+        gini = 2/n *(gini_calc["i_y"].sum()/gini_calc["n_inters"].sum()) - (n+1)/n
+        return gini
+
     def _check_field(self, *field_names):
         """Given a name of attribute, check if it's exist.
 
@@ -1539,6 +1583,8 @@ class Dataset(torch.utils.data.Dataset):
                     set_color("The number of users", "blue") + f": {self.user_num}",
                     set_color("Average actions of users", "blue")
                     + f": {self.avg_actions_of_users}",
+                    set_color("Gini coefficient of users", "blue")
+                    + f": {self.gini_actions_of_users}",
                 ]
             )
         if self.iid_field:
@@ -1547,6 +1593,8 @@ class Dataset(torch.utils.data.Dataset):
                     set_color("The number of items", "blue") + f": {self.item_num}",
                     set_color("Average actions of items", "blue")
                     + f": {self.avg_actions_of_items}",
+                    set_color("Gini coefficient of items", "blue")
+                    + f": {self.gini_actions_of_items}",
                 ]
             )
         info.append(set_color("The number of inters", "blue") + f": {self.inter_num}")
