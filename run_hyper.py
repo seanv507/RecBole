@@ -89,14 +89,14 @@ def ray_tune(args):
         metric="recall@10", mode="max", max_t=10, grace_period=1, reduction_factor=2
     )
 
-    local_dir = "./ray_log"
+    local_dir = os.getcwd() + "/ray_log"
     result = tune.run(
         tune.with_parameters(objective_function, config_file_list=config_file_list),
         config=config,
         num_samples=5,
         log_to_file=args.output_file,
         scheduler=scheduler,
-        local_dir=local_dir,
+        storage_path=local_dir,
         resources_per_trial={"gpu": 1},
     )
 
